@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KostApp – Temukan Hunian Terbaik</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a class="logo" href="#/home" aria-label="KostApp Home">
+        <i class="fa-solid fa-layer-group"></i> KostApp
+      </a>
+
+      <div class="nav-menu" id="navMenu">
+        <a href="#/promo" class="nav-link">Promo</a>
+        <a href="#/cari-kost" class="nav-link">Cari Kost</a>
+        <a href="#/favorit" class="nav-link">Favorit</a>
+        <a href="#/pusat-bantuan" class="nav-link">Pusat Bantuan</a>
+
+        <div id="authArea">
+          <button class="btn-nav-primary" id="btnOpenAuth">Masuk / Daftar</button>
+        </div>
+      </div>
+
+      <button class="hamburger" id="btnHamburger" aria-label="Buka menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ROUTE: HOME -->
+  <main id="route-home" class="route active">
+    <header class="hero">
+      <div class="hero-content reveal active">
+        <h1>Temukan Hunian Terbaik,<br>Untuk Hidup Lebih Nyaman</h1>
+        <p>Ribuan kost terverifikasi dengan fasilitas lengkap, harga transparan, dan proses booking yang aman — semua dalam satu platform terpercaya.</p>
+        <div class="hero-actions">
+          <a class="btn-hero btn-primary" href="#/cari-kost">Cari Kost</a>
+          <button class="btn-hero btn-secondary" id="btnHeroRekom">Jelajahi Rekomendasi</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SEARCH -->
+    <div class="container search-wrapper reveal" id="searchWidget">
+      <div class="search-card">
+        <div class="search-header">
+          <h3>Pencarian Cerdas, Hasil Terbaik</h3>
+          <p class="muted">Atur lokasi, tipe kost, dan anggaranmu. Sistem kami akan menampilkan pilihan terbaik.</p>
+        </div>
+
+        <div class="search-grid">
+          <div class="input-group">
+            <i class="fa-solid fa-location-dot"></i>
+            <select class="custom-select" id="sLoc" aria-label="Filter lokasi">
+              <option value="all">📍 Semua Lokasi</option>
+              <option value="Ketapang">Ketapang</option>
+              <option value="Singkawang">Singkawang</option>
+              <option value="Sambas">Sambas</option>
+              <option value="Sintang">Sintang</option>
+              <option value="Pontianak">Pontianak</option>
+              <option value="Kubu Raya">Kubu Raya</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <i class="fa-solid fa-house-user"></i>
+            <select class="custom-select" id="sType" aria-label="Filter tipe kost">
+              <option value="all">🏠 Tipe Kost</option>
+              <option value="Putri">Khusus Putri</option>
+              <option value="Putra">Khusus Putra</option>
+              <option value="Campur">Campur</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <i class="fa-solid fa-wallet"></i>
+            <select class="custom-select" id="sPrice" aria-label="Filter harga">
+              <option value="all">💰 Anggaran</option>
+              <option value="1">&lt; Rp 1 Juta</option>
+              <option value="2">Rp 1 - 2 Juta</option>
+              <option value="3">&gt; Rp 2 Juta</option>
+            </select>
+          </div>
+
+          <button class="btn-search" id="btnSearch">
+            <i class="fa-solid fa-magnifying-glass"></i> Cari Hunian
+          </button>
+        </div>
+
+        <div class="search-toolbar">
+          <div class="toolbar-left muted">
+            <span id="resultCount">Menampilkan 0 kost</span>
+          </div>
+          <div class="toolbar-right">
+            <select id="sSort" class="mini-select" aria-label="Urutkan">
+              <option value="rekom">Urutkan: Rekomendasi</option>
+              <option value="harga-asc">Harga: Termurah</option>
+              <option value="harga-desc">Harga: Termahal</option>
+              <option value="rating-desc">Rating: Tertinggi</option>
+            </select>
+            <button class="btn-outline" id="btnResetFilter" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTING -->
+    <section class="section container" id="listing">
+      <div class="section-header reveal">
+        <h2>Pilihan Terbaik Minggu Ini</h2>
+        <p>Hunian paling diminati dengan kualitas teruji, dipilih berdasarkan rating, ulasan, dan tingkat kepuasan penghuni.</p>
+      </div>
+
+      <div class="grid-cards" id="kostGrid"></div>
+
+      <div id="emptyState" class="empty-state" aria-live="polite">
+        <i class="fa-regular fa-folder-open"></i>
+        <h3>Belum ada hunian yang sesuai</h3>
+        <p>Coba sesuaikan filter pencarian atau jelajahi lokasi lainnya.</p>
+      </div>
+    </section>
+
+    <div class="container reveal">
+      <div class="promo-section">
+        <div class="promo-content">
+          <span class="promo-badge">Penawaran Eksklusif</span>
+          <h2>Nikmati Diskon hingga 20% & Cashback Spesial</h2>
+          <p class="promo-sub">Untuk hunian pilihan bulan ini. Promo terbatas, berlaku s.d. akhir bulan.</p>
+          <div style="margin-top:18px;">
+            <a class="btn-hero btn-secondary" href="#/promo" style="padding:12px 20px;">Lihat Promo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section container" style="border-top: 1px solid var(--border);">
+      <div class="section-header reveal">
+        <h2>Aman. Transparan. Terpercaya.</h2>
+        <p>Setiap hunian di KostApp melalui proses verifikasi ketat untuk memastikan kualitas dan keamanan Anda.</p>
+      </div>
+
+      <div class="trust-grid reveal">
+        <div class="trust-item">
+          <i class="fa-solid fa-shield-halved"></i>
+          <h4>Hunian Terverifikasi</h4>
+          <p>Data akurat, foto asli, dan fasilitas sesuai deskripsi untuk menghindari penipuan.</p>
+        </div>
+        <div class="trust-item">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+          <h4>Harga Transparan</h4>
+          <p>Tidak ada biaya tersembunyi. Apa yang Anda lihat adalah apa yang Anda bayar.</p>
+        </div>
+        <div class="trust-item">
+          <i class="fa-solid fa-star"></i>
+          <h4>Ulasan Autentik</h4>
+          <p>Rating dan ulasan murni dari penghuni yang pernah tinggal di sana.</p>
+        </div>
+        <div class="trust-item">
+          <i class="fa-solid fa-headset"></i>
+          <h4>Dukungan</h4>
+          <p>Tim support kami siap membantu kapan saja Anda membutuhkan bantuan.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" style="text-align:center; padding: 40px 0;">
+      <h3 style="color: var(--primary); margin-bottom: 10px;">Lebih dari Sekadar Tempat Tinggal</h3>
+      <p class="muted" style="max-width: 650px; margin: 0 auto;">
+        Kami percaya hunian yang tepat membantu menciptakan kehidupan yang lebih baik. KostApp hadir untuk menjadi partner terpercaya dalam setiap langkah pencarian hunianmu.
+      </p>
+    </section>
+  </main>
+
+  <!-- ROUTE: PROMO -->
+  <section id="route-promo" class="route page-section">
+    <div class="page-content">
+      <h1>Promo Eksklusif KostApp</h1>
+      <p>Nikmati berbagai penawaran spesial hanya di KostApp!</p>
+
+      <div class="cards-mini" id="promoGrid"></div>
+
+      <h2 style="margin-top:28px;">Syarat Umum</h2>
+      <ul class="list">
+        <li>Promo mengikuti ketersediaan kost.</li>
+        <li>Promo dapat berubah sewaktu-waktu.</li>
+        <li>Pengajuan promo mengikuti kebijakan pemilik kost.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ROUTE: FAVORIT -->
+  <section id="route-favorit" class="route page-section">
+    <div class="page-content">
+      <div class="page-title-row">
+        <div>
+          <h1>Favorit</h1>
+          <p class="muted">Simpan kost yang kamu sukai agar mudah ditemukan kembali.</p>
+        </div>
+        <button class="btn-outline" id="btnClearFav" type="button">
+          <i class="fa-solid fa-trash"></i> Hapus Semua
+        </button>
+      </div>
+
+      <div id="favEmpty" class="empty-state" style="display:none;">
+        <i class="fa-regular fa-heart"></i>
+        <h3>Belum ada favorit</h3>
+        <p>Tekan ikon hati pada kartu kost untuk menyimpan.</p>
+      </div>
+
+      <div class="grid-cards" id="favGrid"></div>
+    </div>
+  </section>
+
+  <!-- ROUTE: PESANAN SAYA -->
+  <section id="route-pesanan" class="route page-section">
+    <div class="page-content">
+      <div class="page-title-row">
+        <div>
+          <h1>Pesanan Saya</h1>
+          <p class="muted">Riwayat booking kamu tersimpan di perangkat ini.</p>
+        </div>
+        <button class="btn-outline" id="btnClearMyBookings" type="button">
+          <i class="fa-solid fa-broom"></i> Bersihkan
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table" aria-label="Daftar pesanan saya">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Kost</th>
+              <th>Durasi</th>
+              <th>Bayar</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="myBookingsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUTE: PUSAT BANTUAN -->
+  <section id="route-pusat-bantuan" class="route page-section">
+    <div class="page-content">
+      <h1>Pusat Bantuan</h1>
+      <p>Butuh bantuan? Tim support kami siap membantu.</p>
+      <h2>Kontak</h2>
+      <p class="muted">
+        Email: support@kostapp.id<br>
+        WhatsApp: 0858-2000-1352<br>
+        Sen – Min: 08.00 – 22.00 WIB
+      </p>
+    </div>
+  </section>
+
+  <!-- ROUTE: TENTANG -->
+  <section id="route-tentang-kami" class="route page-section">
+    <div class="page-content">
+      <h1>Tentang Kami</h1>
+      <p>KostApp adalah platform pencarian dan booking kost. Kami membantu menemukan hunian nyaman, aman, dan sesuai budget.</p>
+      <h2>Misi</h2>
+      <ul class="list">
+        <li>Data terverifikasi</li>
+        <li>Booking cepat & transparan</li>
+        <li>Kolaborasi dengan pemilik kost</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ROUTE: KARIER -->
+  <section id="route-karier" class="route page-section">
+    <div class="page-content">
+      <h1>Karier</h1>
+      <p>Kami mencari talenta terbaik.</p>
+      <ul class="list">
+        <li>Frontend Developer</li>
+        <li>Customer Success</li>
+        <li>Partnership</li>
+      </ul>
+      <p class="muted">Email: career@kostapp.id</p>
+    </div>
+  </section>
+
+  <!-- ROUTE: BLOG -->
+  <section id="route-blog" class="route page-section">
+    <div class="page-content">
+      <h1>Blog</h1>
+      <p>Tips kost dan inspirasi hunian.</p>
+      <ul class="list">
+        <li>Tips pilih kost sesuai budget</li>
+        <li>Checklist fasilitas penting</li>
+        <li>Etika hidup di kost</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ROUTE: PARTNER -->
+  <section id="route-partner" class="route page-section">
+    <div class="page-content">
+      <h1>Partner</h1>
+      <p>Kerja sama untuk pemilik kost dan developer.</p>
+      <p class="muted">Email: partner@kostapp.id</p>
+    </div>
+  </section>
+
+  <!-- ROUTE: VERIFIKASI -->
+  <section id="route-verifikasi-kost" class="route page-section">
+    <div class="page-content">
+      <h1>Verifikasi Kost</h1>
+      <p>Program verifikasi untuk memastikan kualitas listing.</p>
+      <ol class="list-ol">
+        <li>Pengajuan</li>
+        <li>Survey</li>
+        <li>Validasi foto & fasilitas</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ROUTE: ADMIN -->
+  <section id="route-admin" class="route page-section">
+    <div class="page-content">
+      <div class="page-title-row">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p class="muted">Kelola kost, booking, dan users (lokal/perangkat ini).</p>
+        </div>
+        <span class="badge-admin"><i class="fa-solid fa-shield"></i> Admin</span>
+      </div>
+
+      <div class="admin-stats" id="adminStats"></div>
+
+      <div class="admin-tabs">
+        <button class="tab active" data-admin-tab="ringkasan">Ringkasan</button>
+        <button class="tab" data-admin-tab="kost">Kost</button>
+        <button class="tab" data-admin-tab="booking">Booking</button>
+        <button class="tab" data-admin-tab="users">Users</button>
+      </div>
+
+      <div class="admin-panels">
+        <!-- Ringkasan -->
+        <section class="panel active" id="panel-ringkasan">
+          <div class="admin-card">
+            <h2>Aktivitas Terbaru</h2>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>User</th>
+                    <th>Kost</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRecentTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+<section class="route" id="route-admin-transaksi">
+  <div class="page-content">
+    <h1>Dashboard Transaksi</h1>
+    <table class="table" id="txTable">
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>User</th>
+          <th>Transaction ID</th>
+          <th>Status</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+        <!-- Kost -->
+        <section class="panel" id="panel-kost">
+          <div class="admin-card">
+            <div class="card-head">
+              <h2>Kelola Kost</h2>
+              <div class="card-actions">
+                <button class="btn-outline" id="btnNewKost" type="button"><i class="fa-solid fa-plus"></i> Kost Baru</button>
+              </div>
+            </div>
+
+            <form id="kostForm" class="form-grid">
+              <input type="hidden" id="kostId">
+
+              <div class="field">
+                <label>Nama Kost</label>
+                <input type="text" id="kostName" required placeholder="Contoh: Kost Aurora">
+              </div>
+
+              <div class="field">
+                <label>Tipe</label>
+                <select id="kostType" required>
+                  <option value="Putri">Putri</option>
+                  <option value="Putra">Putra</option>
+                  <option value="Campur">Campur</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Lokasi</label>
+                <select id="kostLoc" required>
+                  <option value="Ketapang">Ketapang</option>
+                  <option value="Singkawang">Singkawang</option>
+                  <option value="Sambas">Sambas</option>
+                  <option value="Sintang">Sintang</option>
+                  <option value="Pontianak">Pontianak</option>
+                  <option value="Kubu Raya">Kubu Raya</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Harga / bulan</label>
+                <input type="number" id="kostPrice" required min="0" placeholder="1200000">
+              </div>
+
+              <div class="field field-full">
+                <label>Gambar (URL)</label>
+                <input type="url" id="kostImg" required placeholder="https://...">
+                <div class="img-preview-wrap">
+                  <img id="kostImgPreview" alt="Preview gambar" />
+                </div>
+              </div>
+
+              <div class="field field-full">
+                <label>Fasilitas (pisahkan koma)</label>
+                <input type="text" id="kostFac" required placeholder="WiFi, AC, KM Dalam">
+              </div>
+
+              <div class="field">
+                <label>Rating (0 - 5)</label>
+                <input type="number" id="kostRating" required min="0" max="5" step="0.1" placeholder="4.8">
+              </div>
+
+              <div class="field">
+                <label>Ulasan</label>
+                <input type="number" id="kostReviews" required min="0" placeholder="120">
+              </div>
+
+              <div class="field">
+                <label>Verifikasi</label>
+                <select id="kostVerified" required>
+                  <option value="true">Terverifikasi</option>
+                  <option value="false">Belum</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Promo</label>
+                <select id="kostPromo" required>
+                  <option value="false">Tidak</option>
+                  <option value="true">Ya</option>
+                </select>
+              </div>
+
+              <div class="field field-full form-actions">
+                <button class="btn-block-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+                <button class="btn-outline" id="btnResetKostForm" type="button">Reset</button>
+              </div>
+            </form>
+
+            <div class="table-wrap" style="margin-top:14px;">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Lokasi</th>
+                    <th>Tipe</th>
+                    <th>Harga</th>
+                    <th>Verif</th>
+                    <th>Promo</th>
+                    <th style="width:170px;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminKostTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Booking -->
+        <section class="panel" id="panel-booking">
+          <div class="admin-card">
+            <div class="card-head">
+              <h2>Booking Masuk</h2>
+              <div class="card-actions">
+                <select id="adminBookingFilter" class="mini-select">
+                  <option value="all">Semua status</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="canceled">Canceled</option>
+                </select>
+                <button class="btn-outline" id="btnClearBookings" type="button"><i class="fa-solid fa-broom"></i> Bersihkan</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>User</th>
+                    <th>Kost</th>
+                    <th>Durasi</th>
+                    <th>Bayar</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th style="width:210px;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBookingTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Users -->
+        <section class="panel" id="panel-users">
+          <div class="admin-card">
+            <h2>Users</h2>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Username</th>
+                    <th>Kontak</th>
+                    <th>Role</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h2><i class="fa-solid fa-layer-group"></i> KostApp</h2>
+          <p>Platform pencarian dan booking kost terpercaya di Indonesia.</p>
+          <div class="social-icons" style="margin-top: 20px; display: flex; gap: 20px;">
+            <a href="https://www.instagram.com/kostapp2026?igsh=MWFpaTRvOHRzMnY3ZQ==" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://x.com/kostapp_id" target="_blank" rel="noopener"><i class="fa-brands fa-twitter"></i></a>
+            <a href="https://linkedin.com/company/kostapp" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <h4>Perusahaan</h4>
+          <ul>
+            <li><a href="#/tentang-kami">Tentang Kami</a></li>
+            <li><a href="#/karier">Karier</a></li>
+            <li><a href="#/blog">Blog</a></li>
+            <li><a href="#/partner">Partner</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Layanan</h4>
+          <ul>
+            <li><a href="#/cari-kost">Cari Kost</a></li>
+            <li><a href="#/promo">Promo</a></li>
+            <li><a href="#/pusat-bantuan">Pusat Bantuan</a></li>
+            <li><a href="#/verifikasi-kost">Verifikasi Kost</a></li>
+            <li><a href="#/pesanan">Pesanan Saya</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#" data-legal="syarat">Syarat & Ketentuan</a></li>
+            <li><a href="#" data-legal="privasi">Kebijakan Privasi</a></li>
+            <li><a href="#" data-legal="hakcipta">Hak Cipta</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 KostApp. Seluruh hak cipta dilindungi.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- MODAL: DETAIL KOST -->
+  <div class="modal-overlay" id="modalKost" aria-hidden="true">
+    <div class="modal-container" role="dialog" aria-modal="true" aria-label="Detail Kost">
+      <div class="modal-header">
+        <button class="btn-close" id="btnCloseKostModal" aria-label="Tutup">×</button>
+        <img src="" id="mImg" alt="Foto Kost">
+        <button class="fav-floating" id="btnFavInModal" aria-label="Tambah ke favorit" type="button">
+          <i class="fa-regular fa-heart"></i>
+        </button>
+      </div>
+
+      <div class="modal-content">
+        <div class="modal-top">
+          <div>
+            <span class="tag tag-primary" id="mBadge">Badge</span>
+            <div class="tag-row" style="margin-top:10px;">
+              <span class="pill" id="mVerifiedPill"><i class="fa-solid fa-circle-check"></i> Terverifikasi</span>
+              <span class="pill pill-accent" id="mPromoPill"><i class="fa-solid fa-bolt"></i> Promo</span>
+            </div>
+
+            <h2 id="mName" style="margin-top:10px;">Nama Kost</h2>
+            <p id="mLoc" class="muted"><i class="fa-solid fa-location-dot"></i> Lokasi</p>
+          </div>
+
+          <div class="modal-rating">
+            <div class="rating-line"><i class="fa-solid fa-star"></i> <span id="mRating">0</span></div>
+            <small class="muted">(<span id="mReviews">0</span> ulasan)</small>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="two-col">
+          <div>
+            <h4>Harga / bulan</h4>
+            <p class="price-big" id="mPrice">Rp 0</p>
+          </div>
+          <div>
+            <h4>Durasi Sewa</h4>
+            <select id="mMonths" class="mini-select">
+              <option value="1">1 bulan</option>
+              <option value="3">3 bulan</option>
+              <option value="6">6 bulan</option>
+              <option value="12">12 bulan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="row">
+            <span class="muted">Subtotal</span>
+            <b id="mSubtotal">Rp 0</b>
+          </div>
+          <div class="row">
+            <span class="muted">Diskon promo</span>
+            <b id="mDiscount">Rp 0</b>
+          </div>
+          <div class="row total">
+            <span>Total</span>
+            <b id="mTotal">Rp 0</b>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px;">
+          <h4>Fasilitas Utama</h4>
+          <div class="facility-tags" id="mFac"></div>
+        </div>
+
+        <div style="margin-top: 18px;">
+          <h4>Pilih Metode Pembayaran <span style="color:red">*</span></h4>
+          <div class="payment-selection">
+            <label class="radio-box">
+              <input type="radio" name="payment" value="BCA Virtual Account">
+              <div class="radio-content"><i class="fa-solid fa-building-columns"></i><span>BCA</span></div>
+            </label>
+            <label class="radio-box">
+              <input type="radio" name="payment" value="Mandiri Transfer">
+              <div class="radio-content"><i class="fa-solid fa-building-columns"></i><span>Mandiri</span></div>
+            </label>
+            <label class="radio-box">
+              <input type="radio" name="payment" value="GoPay">
+              <div class="radio-content"><i class="fa-solid fa-wallet"></i><span>GoPay</span></div>
+            </label>
+            <label class="radio-box">
+              <input type="radio" name="payment" value="OVO">
+              <div class="radio-content"><i class="fa-solid fa-wallet"></i><span>OVO</span></div>
+            </label>
+            <label class="radio-box">
+              <input type="radio" name="payment" value="Kartu Kredit">
+              <div class="radio-content"><i class="fa-solid fa-credit-card"></i><span>Kartu</span></div>
+            </label>
+            <label class="radio-box">
+              <input type="radio" name="payment" value="Bayar di Tempat">
+              <div class="radio-content"><i class="fa-solid fa-money-bill-wave"></i><span>Tunai</span></div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-block-primary" id="btnBooking">
+          Booking Sekarang <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AUTH -->
+  <div class="modal-overlay" id="modalAuth" aria-hidden="true">
+    <div class="modal-container auth-modal" role="dialog" aria-modal="true" aria-label="Masuk atau Daftar">
+      <div class="modal-header auth-header">
+        <button class="btn-close" id="btnCloseAuth" aria-label="Tutup">×</button>
+        <div class="auth-hero">
+          <h2 id="authTitle">Selamat Datang</h2>
+          <p id="authSubtitle">Masuk untuk booking, favorit, dan pesanan</p>
+        </div>
+      </div>
+
+      <div class="modal-content" style="padding: 22px 26px;">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" type="button">Masuk</button>
+          <button class="auth-tab" id="tabRegister" type="button">Daftar</button>
+        </div>
+
+        <!-- LOGIN -->
+        <form id="loginForm" class="auth-form">
+          <div class="field">
+            <label>Email/HP/Username</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="loginIdentity" required placeholder="admin@kostapp.id / 0812xxx / username">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Password</label>
+            <div class="input-wrapper password-wrapper">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="loginPassword" required placeholder="Masukkan password">
+              <button type="button" class="toggle-password" aria-label="Lihat/Sembunyikan password">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" id="rememberMe">
+              <span>Ingat saya</span>
+            </label>
+            <a href="#" class="forgot-password" id="forgotLink">Lupa password?</a>
+          </div>
+
+          <button type="submit" class="btn-block-primary" style="width:100%;">
+            <i class="fa-solid fa-right-to-bracket"></i> Masuk
+          </button>
+
+          <p class="muted center" style="margin-top:12px;">
+            
+          </p>
+        </form>
+
+        <!-- REGISTER -->
+        <form id="registerForm" class="auth-form hidden">
+          <div class="field">
+            <label>Nama Lengkap</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-id-card"></i>
+              <input type="text" id="regName" required placeholder="Nama kamu">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Username</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-at"></i>
+              <input type="text" id="regUsername" required placeholder="contoh: rina_putri">
+            </div>
+            <small class="muted">Min 4 karakter, hanya huruf/angka/underscore.</small>
+          </div>
+
+          <div class="field">
+            <label>Email / Nomor HP</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-envelope"></i>
+              <input type="text" id="regContact" required placeholder="contoh@email.com atau 0812xxxx">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Foto Profil (Upload) <span class="muted">(opsional)</span></label>
+            <input type="file" id="regPhotoFile" accept="image/*">
+            <small class="muted">Atau isi URL foto di bawah.</small>
+          </div>
+
+          <div class="field">
+            <label>Foto Profil (URL) <span class="muted">(opsional)</span></label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-image"></i>
+              <input type="url" id="regPhotoUrl" placeholder="https://...">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Password</label>
+            <div class="input-wrapper password-wrapper">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="regPassword" required placeholder="Minimal 6 karakter">
+              <button type="button" class="toggle-password" aria-label="Lihat/Sembunyikan password">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-block-primary" style="width:100%;">
+            <i class="fa-solid fa-user-plus"></i> Buat Akun
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LEGAL -->
+  <div class="legal-modal-overlay" id="legalModal" aria-hidden="true">
+    <div class="legal-modal" role="dialog" aria-modal="true" aria-label="Legal">
+      <div class="legal-header">
+        <h2 id="legalTitle">Legal</h2>
+        <button class="legal-close" id="btnCloseLegal" aria-label="Tutup">×</button>
+      </div>
+      <div class="legal-content" id="legalContent"></div>
+    </div>
+  </div>
+
+<div class="modal-overlay" id="qrPaymentModal">
+  <div class="modal-container">
+    <div class="modal-content">
+      <h3>Scan QR Pembayaran</h3>
+
+      <video id="qrVideo" autoplay playsinline></video>
+
+      <p id="qrStatus">
+        Arahkan kamera ke QR pembayaran.
+      </p>
+
+      <button id="btnConfirmPay" class="btn-block-primary hidden">
+        Konfirmasi Pembayaran
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL STRUK PEMBAYARAN -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal-container">
+    <div class="modal-content" id="receiptContent">
+      <!-- di-render via JS -->
+    </div>
+    <div class="modal-footer">
+      <button id="btnDownloadReceipt" class="btn-block-primary">
+        Unduh Struk (PDF)
+      </button>
+      <button onclick="closeModal('#receiptModal')" class="btn-outline">
+        Tutup
+      </button>
+    </div>
+  </div>
+</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
